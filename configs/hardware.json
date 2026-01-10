@@ -1,0 +1,85 @@
+{
+  "chips": {
+    "wormhole_galaxy": {
+      "name": "Wormhole (Galaxy)",
+      "tensix_cores_per_chip": 80,
+      "clock_ghz": 1.0,
+      "dram_gb_per_chip": 12,
+      "dram_bw_gb_s": 288,
+      "sram_mb_per_core": 1.5,
+      "noc_bw_tb_s": 1.4,
+      "noc_link_bw_gb_s": 83,
+      "eth_bw_gb_s_per_chip": 200,
+      "mul_adds_per_cycle": 4096
+    },
+    "wormhole_n150": {
+      "name": "Wormhole n150s",
+      "tensix_cores_per_chip": 72,
+      "clock_ghz": 1.0,
+      "dram_gb_per_chip": 12,
+      "dram_bw_gb_s": 288,
+      "sram_mb_per_core": 1.5,
+      "noc_bw_tb_s": 1.4,
+      "noc_link_bw_gb_s": 83,
+      "eth_bw_gb_s_per_chip": 200,
+      "mul_adds_per_cycle": 4096
+    },
+    "wormhole_n300": {
+      "name": "Wormhole n300s",
+      "tensix_cores_per_chip": 128,
+      "clock_ghz": 1.0,
+      "dram_gb_per_chip": 24,
+      "dram_bw_gb_s": 576,
+      "sram_mb_per_core": 1.5,
+      "noc_bw_tb_s": 2.8,
+      "noc_link_bw_gb_s": 83,
+      "eth_bw_gb_s_per_chip": 400,
+      "mul_adds_per_cycle": 4096
+    },
+    "blackhole_galaxy": {
+      "name": "Blackhole (Galaxy)",
+      "tensix_cores_per_chip": 140,
+      "clock_ghz": 1.35,
+      "dram_gb_per_chip": 32,
+      "dram_bw_gb_s": 512,
+      "sram_mb_per_core": 1.5,
+      "noc_bw_tb_s": 1.4,
+      "noc_link_bw_gb_s": 200,
+      "eth_bw_gb_s_per_chip": 480,
+      "mul_adds_per_cycle": 4096
+    }
+  },
+  "galaxies": {
+    "wormhole": {
+      "name": "Wormhole Galaxy",
+      "chip": "wormhole_galaxy",
+      "chips_per_galaxy": 32,
+      "internal_fabric_bw_tb_s": 6.4,
+      "chip_grid_x": 8,
+      "chip_grid_y": 4
+    },
+    "blackhole": {
+      "name": "Blackhole Galaxy",
+      "chip": "blackhole_galaxy",
+      "chips_per_galaxy": 32,
+      "internal_fabric_bw_tb_s": 15.4,
+      "chip_grid_x": 8,
+      "chip_grid_y": 4
+    }
+  },
+  "fidelity_multipliers": {
+    "LoFi": 1,
+    "HiFi2": 2,
+    "HiFi3": 3,
+    "HiFi4": 4
+  },
+  "dtype_bytes": {
+    "BFLOAT16": 2,
+    "FLOAT16": 2,
+    "FLOAT32": 4,
+    "BFLOAT8_B": 1,
+    "BFLOAT4_B": 0.5,
+    "INT8": 1,
+    "INT32": 4
+  }
+}

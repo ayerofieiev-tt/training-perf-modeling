@@ -1,0 +1,115 @@
+{
+  "pods": {
+    "wh_4galaxy_8x16": {
+      "name": "WH 4-Galaxy Pod (8×16 mesh)",
+      "galaxy": "wormhole",
+      "galaxies_per_pod": 4,
+      "xy_link": "xy_wh_mesh_8x16",
+      "galaxy_grid_x": 2,
+      "galaxy_grid_y": 2
+    },
+    "wh_4galaxy": {
+      "name": "WH 4-Galaxy Pod",
+      "galaxy": "wormhole",
+      "galaxies_per_pod": 4,
+      "xy_link": "xy_400g",
+      "galaxy_grid_x": 2,
+      "galaxy_grid_y": 2
+    },
+    "bh_4galaxy_8x16": {
+      "name": "BH 4-Galaxy Pod (8×16 mesh)",
+      "galaxy": "blackhole",
+      "galaxies_per_pod": 4,
+      "xy_link": "xy_bh_mesh_8x16",
+      "galaxy_grid_x": 2,
+      "galaxy_grid_y": 2
+    },
+    "bh_4galaxy": {
+      "name": "BH 4-Galaxy Pod",
+      "galaxy": "blackhole",
+      "galaxies_per_pod": 4,
+      "xy_link": "xy_bh_400g",
+      "galaxy_grid_x": 2,
+      "galaxy_grid_y": 2
+    }
+  },
+  "clusters": {
+    "wh_1pod": {
+      "name": "Single WH Pod (4 Galaxies)",
+      "pod": "wh_4galaxy_8x16",
+      "num_pods": 1,
+      "z_link": "z_400g",
+      "pod_grid": [1, 1, 1]
+    },
+    "wh_2pod": {
+      "name": "2-Pod Wormhole Cluster",
+      "pod": "wh_4galaxy_8x16",
+      "num_pods": 2,
+      "z_link": "z_400g",
+      "pod_grid": [2, 1, 1]
+    },
+    "wh_9pod": {
+      "name": "9-Pod Wormhole Cluster",
+      "pod": "wh_4galaxy_8x16",
+      "num_pods": 9,
+      "z_link": "z_400g",
+      "pod_grid": [3, 3, 1]
+    },
+    "wh_9pod_lowbw": {
+      "name": "9-Pod WH Cluster (Low-BW)",
+      "pod": "wh_4galaxy_8x16",
+      "num_pods": 9,
+      "z_link": "z_200g",
+      "pod_grid": [3, 3, 1]
+    },
+    "wh_9pod_highbw": {
+      "name": "9-Pod WH Cluster (High-BW)",
+      "pod": "wh_4galaxy_8x16",
+      "num_pods": 9,
+      "z_link": "z_800g",
+      "pod_grid": [3, 3, 1]
+    },
+    "bh_1pod": {
+      "name": "Single BH Pod (4 Galaxies)",
+      "pod": "bh_4galaxy_8x16",
+      "num_pods": 1,
+      "z_link": "z_bh_400g",
+      "pod_grid": [1, 1, 1]
+    },
+    "bh_2pod": {
+      "name": "2-Pod Blackhole Cluster",
+      "pod": "bh_4galaxy_8x16",
+      "num_pods": 2,
+      "z_link": "z_bh_400g",
+      "pod_grid": [2, 1, 1]
+    },
+    "bh_4pod": {
+      "name": "4-Pod Blackhole Cluster",
+      "pod": "bh_4galaxy_8x16",
+      "num_pods": 4,
+      "z_link": "z_bh_400g",
+      "pod_grid": [2, 2, 1]
+    },
+    "bh_9pod": {
+      "name": "9-Pod Blackhole Cluster",
+      "pod": "bh_4galaxy_8x16",
+      "num_pods": 9,
+      "z_link": "z_bh_400g",
+      "pod_grid": [3, 3, 1]
+    },
+    "bh_9pod_highbw": {
+      "name": "9-Pod BH Cluster (High-BW)",
+      "pod": "bh_4galaxy_8x16",
+      "num_pods": 9,
+      "z_link": "z_bh_800g",
+      "pod_grid": [3, 3, 1]
+    },
+    "bh_16pod": {
+      "name": "16-Pod Blackhole Cluster",
+      "pod": "bh_4galaxy_8x16",
+      "num_pods": 16,
+      "z_link": "z_bh_800g",
+      "pod_grid": [4, 4, 1]
+    }
+  }
+}

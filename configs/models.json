@@ -1,0 +1,148 @@
+{
+  "models": {
+    "llama_1b": {
+      "name": "LLaMA-1B",
+      "num_layers": 22,
+      "hidden_dim": 2048,
+      "ffn_dim": 5632,
+      "num_heads": 16,
+      "num_kv_heads": 16,
+      "head_dim": 128,
+      "vocab_size": 32000,
+      "num_experts": null,
+      "experts_per_token": null
+    },
+    "llama_3b": {
+      "name": "LLaMA-3B",
+      "num_layers": 26,
+      "hidden_dim": 3200,
+      "ffn_dim": 8640,
+      "num_heads": 32,
+      "num_kv_heads": 32,
+      "head_dim": 100,
+      "vocab_size": 32000,
+      "num_experts": null,
+      "experts_per_token": null
+    },
+    "llama_7b": {
+      "name": "LLaMA-7B",
+      "num_layers": 32,
+      "hidden_dim": 4096,
+      "ffn_dim": 11008,
+      "num_heads": 32,
+      "num_kv_heads": 32,
+      "head_dim": 128,
+      "vocab_size": 32000,
+      "num_experts": null,
+      "experts_per_token": null
+    },
+    "llama_13b": {
+      "name": "LLaMA-13B",
+      "num_layers": 40,
+      "hidden_dim": 5120,
+      "ffn_dim": 13824,
+      "num_heads": 40,
+      "num_kv_heads": 40,
+      "head_dim": 128,
+      "vocab_size": 32000,
+      "num_experts": null,
+      "experts_per_token": null
+    },
+    "llama_70b": {
+      "name": "LLaMA-70B",
+      "num_layers": 80,
+      "hidden_dim": 8192,
+      "ffn_dim": 28672,
+      "num_heads": 64,
+      "num_kv_heads": 8,
+      "head_dim": 128,
+      "vocab_size": 32000,
+      "num_experts": null,
+      "experts_per_token": null
+    },
+    "llama_405b": {
+      "name": "LLaMA-405B",
+      "num_layers": 126,
+      "hidden_dim": 16384,
+      "ffn_dim": 53248,
+      "num_heads": 128,
+      "num_kv_heads": 8,
+      "head_dim": 128,
+      "vocab_size": 128000,
+      "num_experts": null,
+      "experts_per_token": null
+    },
+    "qwen_1_5b": {
+      "name": "Qwen-1.5B",
+      "num_layers": 28,
+      "hidden_dim": 1536,
+      "ffn_dim": 8960,
+      "num_heads": 12,
+      "num_kv_heads": 12,
+      "head_dim": 128,
+      "vocab_size": 151936,
+      "num_experts": null,
+      "experts_per_token": null
+    },
+    "qwen_7b": {
+      "name": "Qwen-7B",
+      "num_layers": 32,
+      "hidden_dim": 4096,
+      "ffn_dim": 11008,
+      "num_heads": 32,
+      "num_kv_heads": 32,
+      "head_dim": 128,
+      "vocab_size": 151936,
+      "num_experts": null,
+      "experts_per_token": null
+    },
+    "deepseek_moe_16b": {
+      "name": "DeepSeek-MoE-16B",
+      "num_layers": 28,
+      "hidden_dim": 2048,
+      "ffn_dim": 1408,
+      "num_heads": 16,
+      "num_kv_heads": 16,
+      "head_dim": 128,
+      "vocab_size": 102400,
+      "num_experts": 64,
+      "experts_per_token": 6
+    },
+    "mixtral_8x7b": {
+      "name": "Mixtral-8x7B",
+      "num_layers": 32,
+      "hidden_dim": 4096,
+      "ffn_dim": 14336,
+      "num_heads": 32,
+      "num_kv_heads": 8,
+      "head_dim": 128,
+      "vocab_size": 32000,
+      "num_experts": 8,
+      "experts_per_token": 2
+    },
+    "moe_1b_8e": {
+      "name": "MoE-1B (8 experts)",
+      "num_layers": 24,
+      "hidden_dim": 2048,
+      "ffn_dim": 2048,
+      "num_heads": 16,
+      "num_kv_heads": 16,
+      "head_dim": 128,
+      "vocab_size": 32000,
+      "num_experts": 8,
+      "experts_per_token": 2
+    },
+    "moe_1b_64e": {
+      "name": "MoE-1B (64 experts)",
+      "num_layers": 24,
+      "hidden_dim": 2048,
+      "ffn_dim": 512,
+      "num_heads": 16,
+      "num_kv_heads": 16,
+      "head_dim": 128,
+      "vocab_size": 32000,
+      "num_experts": 64,
+      "experts_per_token": 8
+    }
+  }
+}

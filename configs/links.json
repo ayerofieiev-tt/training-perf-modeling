@@ -1,0 +1,74 @@
+{
+  "links": {
+    "xy_400g": {
+      "name": "400G X/Y Link",
+      "bandwidth_gb_s": 48,
+      "latency_us": 1.0,
+      "num_links": 4,
+      "bidirectional": true
+    },
+    "xy_800g": {
+      "name": "800G X/Y Link",
+      "bandwidth_gb_s": 96,
+      "latency_us": 0.8,
+      "num_links": 4,
+      "bidirectional": true
+    },
+    "xy_wh_mesh_8x16": {
+      "name": "WH 8×16 Mesh Internal",
+      "bandwidth_gb_s": 50,
+      "latency_us": 0.8,
+      "num_links": 8,
+      "bidirectional": true
+    },
+    "xy_bh_400g": {
+      "name": "BH 400G X/Y Link",
+      "bandwidth_gb_s": 48,
+      "latency_us": 0.7,
+      "num_links": 8,
+      "bidirectional": true
+    },
+    "xy_bh_mesh_8x16": {
+      "name": "BH 8×16 Mesh Internal",
+      "bandwidth_gb_s": 96,
+      "latency_us": 0.7,
+      "num_links": 8,
+      "bidirectional": true
+    },
+    "z_200g": {
+      "name": "200G Z Link",
+      "bandwidth_gb_s": 24,
+      "latency_us": 3.0,
+      "num_links": 2,
+      "bidirectional": true
+    },
+    "z_400g": {
+      "name": "400G Z Link",
+      "bandwidth_gb_s": 48,
+      "latency_us": 2.0,
+      "num_links": 2,
+      "bidirectional": true
+    },
+    "z_800g": {
+      "name": "800G Z Link",
+      "bandwidth_gb_s": 96,
+      "latency_us": 1.5,
+      "num_links": 4,
+      "bidirectional": true
+    },
+    "z_bh_400g": {
+      "name": "BH 400G Z Link",
+      "bandwidth_gb_s": 48,
+      "latency_us": 1.5,
+      "num_links": 4,
+      "bidirectional": true
+    },
+    "z_bh_800g": {
+      "name": "BH 800G Z Link",
+      "bandwidth_gb_s": 96,
+      "latency_us": 1.2,
+      "num_links": 8,
+      "bidirectional": true
+    }
+  }
+}

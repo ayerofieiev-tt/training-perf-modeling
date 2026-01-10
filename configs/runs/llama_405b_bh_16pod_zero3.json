@@ -1,0 +1,41 @@
+{
+  "name": "LLaMA-405B on BH 16-Pod (ZeRO-3)",
+  "description": "Maximum model size training with full ZeRO-3 sharding",
+  
+  "cluster": "bh_16pod",
+  "model": "llama_405b",
+  
+  "parallelism": {
+    "dp": 64,
+    "tp": 32,
+    "pp": 1,
+    "ep": 1
+  },
+  
+  "training": {
+    "micro_batch_size": 1,
+    "seq_length": 4096,
+    "grad_accum_steps": 32,
+    "global_batch_tokens": 8388608
+  },
+  
+  "optimizer": "adamw",
+  
+  "precision": {
+    "weights": "bfloat16",
+    "activations": "bfloat16",
+    "gradients": "bfloat16",
+    "optimizer_states": "float32",
+    "master_weights": true,
+    "stochastic_rounding": true
+  },
+  
+  "memory_opts": {
+    "gradient_checkpointing": true,
+    "checkpoint_ratio": 1.0,
+    "flash_attention": true,
+    "zero_stage": 3
+  },
+  
+  "notes": "ZeRO-3 required for 405B model - shards weights, gradients, and optimizer across all devices"
+}

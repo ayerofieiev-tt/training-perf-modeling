@@ -1,0 +1,27 @@
+Category,Parameter,Value (Blackhole Galaxy),Notes
+Topology,Chips per Galaxy,32 devices in an 8×4 configuration (single host),"Generic Galaxy description, used for BH Galaxy as well."
+,Logical chip topology,2D torus / mesh over Ethernet; internal NoC is 2D torus,"Detailed fabric topology varies by system wiring (line, ring, 2D torus, 2.5D, etc.)."
+Compute,Tensix cores per chip,140,"“140 Tensix cores, up from 80 in Wormhole.”"
+,Tensix cores per Galaxy,"4,480",140 × 32.
+SRAM (L1),SRAM capacity per chip,210 MB,“210MB SRAM.”
+,Aggregate SRAM per Galaxy,6.72 GB,210 MB × 32.
+,Aggregate SRAM BW per chip,~1.4 TB/s,From Tensix spec: “1.4TB/s SRAM BW.”
+,SRAM BW per Galaxy,~44.8 TB/s,1.4 TB/s × 32 (upper‑bound; ignores NoC/port limits).
+DRAM (GDDR6),DRAM per chip,32 GB GDDR6,"“32GB GDDR6, 512 GB/s.”"
+,DRAM BW per chip,512 GB/s,Same source as above.
+,DRAM per Galaxy,1 TB,"“1 Terabyte GDDR6, 16TB/sec” for 32‑chip Galaxy."
+,DRAM BW per Galaxy,16 TB/s (nominal),From Galaxy spec.
+NoC,NoC topology,Dual 512‑bit 2D torus NoC per chip,“Dual 512‑bit 2D Torus NOC.”
+,Aggregate NoC BW per chip,~1.4 TB/s,“1.4TB/s NOC BW” (Tensix spec; used as aggregate NoC BW figure).
+,Directional NoC link BW (marketing),~200 GB/s per direction (N/S/W/E/Z),"From BH fabric slide: “200 GB/s in N/S/W/E/Z”, totaling ~1 TB/s."
+,Speed‑of‑light NoC hop latency,~54 ns per hop for a 4 KB packet (bandwidth cost only),"From fabric micro‑arch sheet: “Ns per noc hop (4k packet, bandwidth cost): 54 ns.”"
+,Additional NoC hops in offloaded designs,#ERROR!,Table in BH fabric doc for sender/receiver offload (Erisc only vs 1–3 added NoC hops).
+Fabric / Ethernet (scale‑out within Galaxy),Per‑chip scale‑out links,Up to 10 × 400 Gb/s Ethernet,Card‑level: “Up to 10 x 400 GB/s Interconnect for Scale-out” (400 Gb/s per link).
+,Realizable BW per 400G link,~48 GB/s / direction (payload),"“Blackhole Ethernet links… 400 gigabits per second… After accounting for Ethernet frame overheads, maximum realizable throughput ~48 GB/s/dir.”"
+,BH Galaxy aggregate external Ethernet,72 × 800 GbE ports; ~1 TB/s BH Ethernet (marketing),"“72 x 800 Gig Ethernet”, “1TB/s of Blackhole Ethernet.”"
+,Quiet‑fabric hop latency target (4 KB @ 400G),700–800 ns / hop,"“Goals: <700ns/hop (4k packet @ 400 gbps) [ideal], <800ns/hop [limit].”"
+,Estimated min E2E hop time (BH low‑latency config),~610–770 ns depending on offload level,Table of configs (Erisc only: 610 ns; up to ~772 ns for 3‑stage receiver offload).
+,"Fabric BDP per hop (400G, 4 KB pkt)",≈ BW × hop_latency ≈ 48 B/ns × ~0.7–0.8 µs ≈ 34–38 KB,Implied by link rate and hop latency; important for sizing fabric buffers.
+PCIe / Host,Host interface per chip,PCIe Gen5 ×16,BH spec: “PCIe Gen5 x 16.”
+UDM / APIs (for modeling),Unified Data Movement (UDM),Logical global‑grid APIs that route over NoC vs Fabric automatically,UDM unifies NoC and TT‑Fabric data‑movement; perf modeling should account for extra abstraction overhead vs raw NoC/Fabric APIs.
+Latency test hooks,Fabric latency data source,DataCentral “Fabric Latency Data” (DATA‑1048),"CSVs with per‑topology, per‑payload min/avg/p99, per‑hop metrics for BH & WH fabrics."

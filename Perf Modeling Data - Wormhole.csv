@@ -1,0 +1,35 @@
+Category,Parameter,Value (Wormhole Galaxy),Notes
+Topology,Chips per Galaxy,32 devices in an 8×4 configuration (single 6U Galaxy server),Galaxy Wormhole server: “32 Wormhole™ ASICs” in custom 6U chassis.
+,Logical chip topology,8×4 2D mesh / torus over 4×100G chip‑to‑chip links,"Galaxy internal fabric: “4×100G chip‑to‑chip, 51.2 Tbps internal bandwidth.”"
+Compute,Tensix cores per chip,80,“80 Tensix+ Cores” for Wormhole.
+,Tensix cores per Galaxy,"2,560",80 × 32.
+SRAM (L1),SRAM per Tensix core,≈1.5 MB,Moreh paper: “approximately 1.5 MB of local SRAM” per Tensix core.
+,SRAM capacity per chip (Galaxy config),≈120 MB,80 Tensix × 1.5 MB ≈ 120 MB. Galaxy server slide: “3.84 GB SRAM” total ⇒ 3.84 GB / 32 ≈ 120 MB/chip.
+,Aggregate SRAM per Galaxy,3.84 GB,"“3.84 GB SRAM, 384 GB GDDR6” per Galaxy Wormhole server."
+,Reference (PCIe card SRAM),108 MB per WH chip on n150/n300 cards,n150/n300 card spec: “108 MB SRAM.” Difference vs 120 MB is due to 72 vs 80 active Tensix cores on some card SKUs.
+DRAM (GDDR6),DRAM per chip,12 GB GDDR6 @ 12 GT/s,Wormhole vs Blackhole table: “12 GB GDDR6 @ 12 GT/s” for Wormhole.
+,DRAM BW per chip,288 GB/s,“Memory Bandwidth 288 GB/s” for Wormhole; n150/n300: “12 GB GDDR6 RAM @ 288 GB/s.”
+,DRAM per Galaxy,384 GB,"Intro / master decks: “384 GB of globally accessible GDDR6”, “384 GB GDDR6” per Galaxy Wormhole server."
+,DRAM BW per Galaxy (nominal),≈9.2 TB/s,288 GB/s × 32 chips (first‑order upper bound; ignores contention).
+NoC,NoC topology,Dual 2D NoCs per chip (same Tensix NoC architecture as BH),Tensix core spec (used for WH/BH): two on‑chip routers managing a dual NoC; BH explicitly “Dual 512‑bit 2D Torus NoC.”
+,Aggregate NoC BW per chip,≈1.4 TB/s,From Tensix spec: “1.4TB/s NOC BW” (Tensix AI processor slide; architecture shared across WH/BH generations).
+,Effective NoC link BW (Wormhole row in master deck),83 GB/s per NoC link,"Master deck wormhole comparison: “NoC Link Bandwidth, 83 GB/s.”"
+,Tensix → NoC I/O BW,665 GB/s,"Same table: “Tensix ➔ NoC I/O Bandwidth, 665 GB/s.”"
+,SRAM ↔ NoC BW,333 GB/s,"“SRAM ⬌︎ NoC Bandwidth, 333 GB/s.”"
+,SRAM ↔ NoC aggregate BW (Galaxy),47 TB/s ≈ 1.47 TB/s per chip,"“SRAM ⬌ NoC Aggregate Bandwidth, 47 TB/s” for Galaxy; divide by 32 ≈ 1.47 TB/s, consistent with 1.4 TB/s Tensix/NoC figure."
+,NoC hop latency,Not published; model as similar order to BH (~tens of ns bandwidth‑limited term per 4 KB hop),"No explicit WH NoC hop ns in current decks. Use BH’s ~54 ns per hop for 4 KB as a starting point for first‑order modeling, then refine with microbenchmarks."
+Fabric / Ethernet (scale‑out within Galaxy),Per‑chip Ethernet lanes,16 × 100 GbE per Wormhole,Intro/master decks: “16x 100 Gigabit Ethernet lanes per Wormhole for inter‑chip communication.”
+,Raw per‑chip Ethernet BW,1.6 Tb/s ≈ 200 GB/s per chip per direction; ≈400 GB/s bidirectional,"16 × 100 Gb/s = 1600 Gb/s → 200 GB/s one‑way. Moreh paper notes four WH chips have aggregate Ethernet 1,600 GB/s (bidirectional) ⇒ 400 GB/s per chip (in+out)."
+,Galaxy internal chip‑to‑chip fabric,4 × 100G chip‑to‑chip links; 51.2 Tb/s internal bandwidth,"Master deck: “Internal Bandwidth, 4×100G chip‑to‑chip, 51.2 Tbps” for Galaxy Wormhole server."
+,Internal fabric per‑chip average,≈1.6 Tb/s ≈ 200 GB/s per chip,"51.2 Tb/s / 32 chips ≈ 1.6 Tb/s per chip, consistent with 16×100G marketing spec."
+,"Measured neighbour‑exchange BW (6U WH, 4 KB pkts)",≈22 GB/s bidir per link; ≈2.68 Mpps,TT‑Fabric perf summary for Wormhole 6U system (neighbour exchange pattern).
+,Measured all‑gather / mcast BW (6U WH),≈19–21 GB/s bidir depending on topology,Same TT‑Fabric table: all‑to‑all / multicast patterns on 4‑chip and 8‑chip Wormhole fabrics.
+,Quiet‑fabric hop latency (WH fabric),"≈760 ns / hop for 16‑B packets (line), slightly higher for 1 KB+ pkts",TT‑Fabric latency summary: ~0.76 µs hop‑to‑hop on Wormhole for tiny packets; larger packets add serialization time but stay ≈0.7–0.9 µs/hop in quiet fabric.
+,Loaded‑fabric latency,Latency vs offered‑load curves available for WH 6U,See “Wormhole Galaxy Fabric Bandwidth Averages” and latency/bandwidth vs load graphs in ScaleOut reviews and TT‑Fabric deck; use those curves to calibrate queueing term in model.
+PCIe / Host,Host interface per chip,PCIe Gen4 ×16,Core silicon roadmap / Wormhole block diagram: “16 lanes of PCIe Gen 4.0.”
+Galaxy‑level summary,Galaxy SRAM (total),3.84 GB,As above.
+,Galaxy DRAM (total),384 GB GDDR6,As above.
+,Galaxy internal fabric bandwidth,51.2 Tb/s,"“Internal Bandwidth, 4×100G chip‑to‑chip, 51.2 Tbps.”"
+,Galaxy external scale‑out,Uses same 16×100G per chip; 6U UBB design reused as building block for multi‑Galaxy pods,"Galaxy roadmap & intro decks: 32 WH cards in 6U chassis, UBB‑based design, expansion via standard networking into 2D torus clusters."
+UDM / APIs (for modeling),Unified Data Movement (UDM) behavior,Same global‑grid / NoC+Fabric abstraction as BH,UDM unifies NoC vs TT‑Fabric paths; performance behavior is architecture‑agnostic and applies to WH as well.
+Latency/BW data source,Empirical fabric metrics,DataCentral “Fabric Latency Data” (DATA‑1048) + ScaleOut monthly decks,Contains Wormhole 6U latency and BW per topology/payload; ScaleOut decks show “Wormhole Galaxy Fabric Bandwidth Averages.”
