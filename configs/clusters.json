@@ -1,4 +1,20 @@
 {
+  "superpods": {
+    "wh_9pod_superpod": {
+      "name": "9-Pod Wormhole Superpod",
+      "pod": "wh_4galaxy_8x16",
+      "num_pods": 9,
+      "z_link": "z_400g",
+      "pod_grid": [3, 3]
+    },
+    "bh_9pod_superpod": {
+      "name": "9-Pod Blackhole Superpod",
+      "pod": "bh_4galaxy_8x16",
+      "num_pods": 9,
+      "z_link": "z_bh_400g",
+      "pod_grid": [3, 3]
+    }
+  },
   "pods": {
     "wh_4galaxy_8x16": {
       "name": "WH 4-Galaxy Pod (8×16 mesh)",
@@ -110,6 +126,14 @@
       "num_pods": 16,
       "z_link": "z_bh_800g",
       "pod_grid": [4, 4, 1]
+    },
+    "bh_4superpod": {
+      "name": "4-SuperPod Blackhole Cluster (144 Galaxies, 4,608 chips)",
+      "superpod": "bh_9pod_superpod",
+      "num_superpods": 4,
+      "z_link": "z_bh_800g",
+      "pod_grid": [6, 6, 1],
+      "description": "Large Scale Inference & Training: Unified domain with 3.3 Exaflops (FP8 Dense), 144TB GDDR6, 2,304TB/s bandwidth"
     }
   }
 }

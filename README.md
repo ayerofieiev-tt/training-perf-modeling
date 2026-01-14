@@ -57,13 +57,14 @@ print(calc.summary())
 
 ### Clusters
 
-| ID | Name | Chips | TFLOPs (HiFi4) |
-|----|------|-------|----------------|
-| `wh_1pod` | Single WH Pod | 128 | 10,486 |
-| `wh_9pod` | 9-Pod Wormhole | 1,152 | 94,372 |
-| `bh_1pod` | Single BH Pod | 128 | 24,773 |
-| `bh_9pod` | 9-Pod Blackhole | 1,152 | 222,953 |
-| `bh_16pod` | 16-Pod Blackhole | 2,048 | 396,361 |
+| ID | Name | Chips | TFLOPs (HiFi4) | Notes |
+|----|------|-------|----------------|-------|
+| `wh_1pod` | Single WH Pod | 128 | 10,486 | 1 Pod (4 Galaxies) |
+| `wh_9pod` | 9-Pod Wormhole | 1,152 | 94,372 | 1 Superpod (9 Pods) |
+| `bh_1pod` | Single BH Pod | 128 | 24,773 | 1 Pod (4 Galaxies) |
+| `bh_9pod` | 9-Pod Blackhole | 1,152 | 222,953 | 1 Superpod (9 Pods) |
+| `bh_16pod` | 16-Pod Blackhole | 2,048 | 396,361 | 16 Pods |
+| `bh_4superpod` | 4-SuperPod Cluster | 4,608 | 891,814 | 4 Superpods (36 Pods, 144 Galaxies) |
 
 ### Models
 
@@ -425,22 +426,26 @@ For MoE models, set `num_experts` and `experts_per_token`.
 ## Cluster Topology Hierarchy
 
 ```
-Cluster (e.g., 9 pods)
-└── Pod (e.g., 4 galaxies each)
-    └── Galaxy (e.g., 32 chips each)
-        └── Chip (e.g., 140 Tensix cores)
+Cluster (multiple Superpods, e.g., 12 Superpods)
+└── Superpod (9 pods in all-to-all)
+    └── Pod (2×2 Galaxies = 4 Galaxies as 8×16 big-mesh)
+        └── Galaxy (32 chips in 8×4 2D mesh/torus)
+            └── Chip (e.g., 140 Tensix cores)
 ```
+
+See [CLUSTER_TOPOLOGY.md](CLUSTER_TOPOLOGY.md) for formal definitions and references.
 
 **Communication Tiers** (fastest to slowest):
 1. `INTRA_CHIP` - NoC within chip (~50ns latency)
 2. `INTRA_GALAXY` - Ethernet within galaxy (~760ns)
 3. `INTRA_POD` - X/Y links between galaxies (~800ns)
-4. `INTER_POD` - Z links between pods (~2μs)
+4. `INTER_POD` - Z links between pods within Superpod (~2μs)
+5. `INTER_SUPERPOD` - Z links between Superpods at cluster level (~2-3μs)
 
 **Parallelism Mapping** (recommended):
 - **TP** → `INTRA_GALAXY` (latency-sensitive, keep within galaxy)
 - **PP** → `INTRA_POD` (moderate communication)
-- **DP** → `INTER_POD` (bulk gradient sync, can tolerate latency)
+- **DP** → `INTER_POD` (within Superpod) or `INTER_SUPERPOD` (across Superpods)
 - **EP** → `INTRA_POD` (AllToAll for expert dispatch)
 
 ## Optimizer & Precision Configuration

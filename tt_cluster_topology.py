@@ -6,13 +6,16 @@ Extended performance modeling for multi-pod Tenstorrent clusters.
 
 Supports hierarchical topologies:
 - Chip level (Tensix cores, NoC)
-- Galaxy level (32 chips, internal Ethernet fabric)
-- Pod level (multiple Galaxies, x/y mesh)
-- Cluster level (multiple Pods, z-links)
+- Galaxy level (32 chips in 8×4 2D mesh/torus, internal Ethernet fabric)
+- Pod level (2×2 Galaxies = 4 Galaxies as 8×16 big-mesh, x/y links)
+- Superpod level (9 pods in all-to-all topology, z-links)
+- Cluster level (multiple Superpods, e.g., 12 Superpods, z-links)
 
-Example: 9 pods × 4 galaxies × 32 chips = 1,152 chips
+Example: 1 Superpod = 9 pods × 4 galaxies × 32 chips = 1,152 chips
 
 Configuration is loaded from configs/*.json files.
+
+See CLUSTER_TOPOLOGY.md for formal definitions and references.
 
 Author: TT-Train Team
 """
@@ -40,7 +43,8 @@ class CommunicationTier(Enum):
     INTRA_CHIP = "intra_chip"        # NoC within a single chip
     INTRA_GALAXY = "intra_galaxy"    # Ethernet fabric within Galaxy (32 chips)
     INTRA_POD = "intra_pod"          # X/Y links between Galaxies in pod
-    INTER_POD = "inter_pod"          # Z links between pods
+    INTER_POD = "inter_pod"          # Z links between pods (within Superpod)
+    INTER_SUPERPOD = "inter_superpod"  # Z links between Superpods (cluster level)
 
 
 @dataclass
@@ -134,19 +138,66 @@ class PodSpec:
 
 
 @dataclass
-class ClusterSpec:
-    """Specification for a full cluster (collection of Pods)."""
+class SuperpodSpec:
+    """Specification for a Superpod (9 pods in all-to-all topology)."""
     name: str
     pod_spec: PodSpec
-    num_pods: int
-    
-    # Inter-pod links (z-links)
     z_link_spec: LinkSpec
+    num_pods: int = 9  # Standard Superpod has 9 pods
+    pod_grid_x: int = 3  # Pod arrangement within Superpod (typically 3×3 for 9 pods)
+    pod_grid_y: int = 3
     
-    # Pod arrangement
+    @property
+    def total_chips(self) -> int:
+        return self.pod_spec.chips_per_pod * self.num_pods
+    
+    @property
+    def total_galaxies(self) -> int:
+        return self.pod_spec.galaxies_per_pod * self.num_pods
+    
+    @property
+    def total_tensix_cores(self) -> int:
+        return self.pod_spec.total_tensix_cores * self.num_pods
+    
+    @property
+    def total_dram_gb(self) -> float:
+        return self.pod_spec.total_dram_gb * self.num_pods
+    
+    @property
+    def total_dram_bw_tb_s(self) -> float:
+        return self.pod_spec.total_dram_bw_tb_s * self.num_pods
+    
+    def tflops(self, fidelity: MathFidelity) -> float:
+        return self.pod_spec.tflops(fidelity) * self.num_pods
+    
+    @property
+    def inter_pod_bisection_bw_tb_s(self) -> float:
+        """Bisection bandwidth between pods within Superpod (z-links)."""
+        # For all-to-all, each pod connects to (num_pods - 1) other pods
+        # Bisection cuts through approximately num_pods/2 worth of links
+        num_bisection_links = (self.num_pods // 2) * self.z_link_spec.num_links
+        return num_bisection_links * self.z_link_spec.bandwidth_gb_s / 1000
+
+
+@dataclass
+class ClusterSpec:
+    """
+    Specification for a full cluster.
+    
+    Can represent:
+    - A Superpod (9 pods in all-to-all) - for backward compatibility
+    - A full Cluster (multiple Superpods, e.g., 12 Superpods)
+    - Or a custom pod collection (e.g., 16 pods)
+    """
+    name: str
+    pod_spec: PodSpec
+    z_link_spec: LinkSpec
+    num_pods: int
     pod_grid_x: int = 3
     pod_grid_y: int = 3
     pod_grid_z: int = 1  # Can extend to 3D
+    superpod_spec: Optional[SuperpodSpec] = None  # Optional: if this represents multiple Superpods
+    num_superpods: int = 1
     
     @property
     def total_chips(self) -> int:
@@ -199,6 +250,12 @@ class ClusterSpec:
         elif tier == CommunicationTier.INTRA_POD:
             return self.pod_spec.xy_link_spec
         elif tier == CommunicationTier.INTER_POD:
+            # Z-links between pods (within Superpod or cluster)
+            return self.z_link_spec
+        elif tier == CommunicationTier.INTER_SUPERPOD:
+            # Z-links between Superpods (cluster level)
+            # Use same z-link spec, but may have different characteristics
+            # For now, use the same spec (could be enhanced later)
             return self.z_link_spec
         else:
             raise ValueError(f"Unknown tier: {tier}")
@@ -207,15 +264,25 @@ class ClusterSpec:
         """Generate cluster summary."""
         fidelity = MathFidelity.HiFi4
         
+        # Determine if this is a Superpod or larger cluster
+        is_superpod = self.num_pods == 9 and self.num_superpods == 1
+        topology_type = "Superpod" if is_superpod else "Cluster"
+        
+        hierarchy_lines = []
+        if self.num_superpods > 1 and self.superpod_spec:
+            hierarchy_lines.append(f"  Superpods:          {self.num_superpods}")
+            hierarchy_lines.append(f"  Pods/Superpod:      {self.superpod_spec.num_pods} (all-to-all)")
+        hierarchy_lines.append(f"  Pods:              {self.num_pods} ({self.pod_grid_x}×{self.pod_grid_y}×{self.pod_grid_z})")
+        hierarchy_lines.append(f"  Galaxies/Pod:      {self.pod_spec.galaxies_per_pod} ({self.pod_spec.galaxy_grid_x}×{self.pod_spec.galaxy_grid_y})")
+        hierarchy_lines.append(f"  Chips/Galaxy:      {self.pod_spec.galaxy_spec.chips_per_galaxy} ({self.pod_spec.galaxy_spec.chip_grid_x}×{self.pod_spec.galaxy_spec.chip_grid_y})")
+        
         return f"""
 {'=' * 70}
-CLUSTER TOPOLOGY: {self.name}
+{topology_type.upper()} TOPOLOGY: {self.name}
 {'=' * 70}
 
 HIERARCHY:
-  Pods:              {self.num_pods} ({self.pod_grid_x}×{self.pod_grid_y}×{self.pod_grid_z})
-  Galaxies/Pod:      {self.pod_spec.galaxies_per_pod} ({self.pod_spec.galaxy_grid_x}×{self.pod_spec.galaxy_grid_y})
-  Chips/Galaxy:      {self.pod_spec.galaxy_spec.chips_per_galaxy} ({self.pod_spec.galaxy_spec.chip_grid_x}×{self.pod_spec.galaxy_spec.chip_grid_y})
+{chr(10).join(hierarchy_lines)}
   
 TOTALS:
   Total Chips:       {self.total_chips:,}
@@ -235,6 +302,7 @@ NETWORK TIERS:
   Intra-Galaxy (Eth):    {self.get_link_for_tier(CommunicationTier.INTRA_GALAXY).effective_bw_gb_s:.0f} GB/s/chip
   Intra-Pod (X/Y):       {self.pod_spec.xy_link_spec.effective_bw_gb_s:.0f} GB/s/link
   Inter-Pod (Z):         {self.z_link_spec.effective_bw_gb_s:.0f} GB/s/link
+  Inter-Superpod (Z):    {self.get_link_for_tier(CommunicationTier.INTER_SUPERPOD).effective_bw_gb_s:.0f} GB/s/link
   
 BISECTION BANDWIDTH:
   Intra-Pod:         {self.pod_spec.intra_pod_bisection_bw_tb_s:.2f} TB/s
@@ -258,6 +326,7 @@ class ConfigLoader:
         self._galaxies: Dict[str, GalaxySpec] = {}
         self._links: Dict[str, LinkSpec] = {}
         self._pods: Dict[str, PodSpec] = {}
+        self._superpods: Dict[str, SuperpodSpec] = {}
         self._clusters: Dict[str, ClusterSpec] = {}
         self._models: Dict[str, TransformerConfig] = {}
         self._run_configs: Dict[str, dict] = {}  # Model+cluster specific run configs
@@ -321,20 +390,70 @@ class ConfigLoader:
                 galaxy_grid_y=pod_data.get("galaxy_grid_y", 2),
             )
         
-        # Load clusters (pods + z-links -> clusters)
-        for cluster_id, cluster_data in clusters_data.get("clusters", {}).items():
-            pod = self._pods[cluster_data["pod"]]
-            z_link = self._links[cluster_data["z_link"]]
-            grid = cluster_data.get("pod_grid", [3, 3, 1])
-            self._clusters[cluster_id] = ClusterSpec(
-                name=cluster_data["name"],
+        # Load superpods (pods + z-links -> superpods)
+        for superpod_id, superpod_data in clusters_data.get("superpods", {}).items():
+            pod = self._pods[superpod_data["pod"]]
+            z_link = self._links[superpod_data["z_link"]]
+            grid = superpod_data.get("pod_grid", [3, 3])
+            self._superpods[superpod_id] = SuperpodSpec(
+                name=superpod_data["name"],
                 pod_spec=pod,
-                num_pods=cluster_data["num_pods"],
                 z_link_spec=z_link,
+                num_pods=superpod_data.get("num_pods", 9),
                 pod_grid_x=grid[0],
                 pod_grid_y=grid[1],
-                pod_grid_z=grid[2] if len(grid) > 2 else 1,
             )
+        
+        # Load clusters (pods/superpods + z-links -> clusters)
+        for cluster_id, cluster_data in clusters_data.get("clusters", {}).items():
+            # Check if this cluster references a superpod
+            if "superpod" in cluster_data:
+                superpod = self._superpods[cluster_data["superpod"]]
+                pod = superpod.pod_spec
+                z_link = self._links[cluster_data.get("z_link", cluster_data.get("superpod_z_link", "z_400g"))]
+                num_superpods = cluster_data.get("num_superpods", 1)
+                num_pods = superpod.num_pods * num_superpods
+                grid = cluster_data.get("pod_grid", [3, 3, 1])
+                self._clusters[cluster_id] = ClusterSpec(
+                    name=cluster_data["name"],
+                    pod_spec=pod,
+                    z_link_spec=z_link,
+                    num_pods=num_pods,
+                    pod_grid_x=grid[0],
+                    pod_grid_y=grid[1],
+                    pod_grid_z=grid[2] if len(grid) > 2 else 1,
+                    superpod_spec=superpod,
+                    num_superpods=num_superpods,
+                )
+            else:
+                # Legacy: direct pod reference (treat as Superpod for backward compatibility)
+                pod = self._pods[cluster_data["pod"]]
+                z_link = self._links[cluster_data["z_link"]]
+                grid = cluster_data.get("pod_grid", [3, 3, 1])
+                num_pods = cluster_data["num_pods"]
+                # If 9 pods, treat as Superpod
+                superpod_spec = None
+                num_superpods = 1
+                if num_pods == 9:
+                    superpod_spec = SuperpodSpec(
+                        name=f"{cluster_data['name']} (Superpod)",
+                        pod_spec=pod,
+                        z_link_spec=z_link,
+                        num_pods=9,
+                        pod_grid_x=grid[0],
+                        pod_grid_y=grid[1],
+                    )
+                self._clusters[cluster_id] = ClusterSpec(
+                    name=cluster_data["name"],
+                    pod_spec=pod,
+                    z_link_spec=z_link,
+                    num_pods=num_pods,
+                    pod_grid_x=grid[0],
+                    pod_grid_y=grid[1],
+                    pod_grid_z=grid[2] if len(grid) > 2 else 1,
+                    superpod_spec=superpod_spec,
+                    num_superpods=num_superpods,
+                )
         
         # Load models
         for model_id, model_data in models_data.get("models", {}).items():
@@ -380,6 +499,9 @@ class ConfigLoader:
     
     def get_pod(self, pod_id: str) -> PodSpec:
         return self._pods[pod_id]
+    
+    def get_superpod(self, superpod_id: str) -> SuperpodSpec:
+        return self._superpods[superpod_id]
     
     def get_cluster(self, cluster_id: str) -> ClusterSpec:
         return self._clusters[cluster_id]
@@ -433,6 +555,10 @@ class ConfigLoader:
     @property
     def pods(self) -> Dict[str, PodSpec]:
         return self._pods
+    
+    @property
+    def superpods(self) -> Dict[str, SuperpodSpec]:
+        return self._superpods
     
     @property
     def clusters(self) -> Dict[str, ClusterSpec]:
@@ -603,7 +729,7 @@ class TopologyAwareMapping:
     # Lower levels = faster communication
     tp_level: CommunicationTier = CommunicationTier.INTRA_GALAXY  # TP within Galaxy
     pp_level: CommunicationTier = CommunicationTier.INTRA_POD     # PP across Galaxies
-    dp_level: CommunicationTier = CommunicationTier.INTER_POD     # DP across Pods
+    dp_level: CommunicationTier = CommunicationTier.INTER_POD     # DP across Pods (within Superpod)
     ep_level: CommunicationTier = CommunicationTier.INTRA_POD     # EP within Pod
     
     def describe(self) -> str:
@@ -687,6 +813,7 @@ class ClusterCommCalculator:
             CommunicationTier.INTRA_GALAXY: 4,
             CommunicationTier.INTRA_POD: 2,
             CommunicationTier.INTER_POD: 3,
+            CommunicationTier.INTER_SUPERPOD: 4,  # Higher latency for cross-Superpod
         }.get(tier, 2)
         
         # Latency is per-step, but ring is pipelined so just add startup cost
@@ -713,7 +840,13 @@ class ClusterCommCalculator:
         dp_size: int,
         mapping: TopologyAwareMapping,
     ) -> Dict[str, float]:
-        """Estimate AllReduce cost for gradient synchronization."""
+        """
+        Estimate AllReduce cost for gradient synchronization.
+        
+        Uses the mapping's dp_level to determine communication tier:
+        - INTER_POD: Within a Superpod (9 pods)
+        - INTER_SUPERPOD: Across Superpods (cluster level)
+        """
         return self.get_collective_cost(
             "allreduce",
             param_bytes,
